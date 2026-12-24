@@ -1,0 +1,64 @@
+/* Compact shell: preserve native controls, photos and all task content. */
+.ctp-shell { --ctp-side:216px; }
+.ctp-shell .ctp-sidebar { padding:20px 12px 14px; gap:20px; }
+.ctp-shell .ctp-brand { padding:0 6px 8px; gap:9px; font-size:17px; white-space:nowrap; }
+.ctp-shell .ctp-brand-mark { width:36px; height:36px; border-radius:11px; }
+.ctp-shell .ctp-brand small,.ctp-shell .ctp-navigation-label { display:none; }
+.ctp-shell .ctp-nav-item { min-height:46px; padding:11px 12px; border-radius:10px; }
+.ctp-header-context { display:flex; align-items:center; gap:12px; min-width:0; }
+.ctp-shell .ctp-header { min-height:60px; padding:10px 24px; }
+.ctp-shell .ctp-sidebar-toggle { display:inline-flex; min-height:36px; min-width:36px; color:var(--text-secondary); }
+.ctp-shell .ctp-sidebar-note { padding:10px 12px; }
+@media(min-width:761px) {
+  .ctp-shell.is-sidebar-collapsed { --ctp-side:72px; }
+  .ctp-shell.is-sidebar-collapsed .ctp-sidebar { align-items:center; padding-inline:10px; }
+  .ctp-shell.is-sidebar-collapsed .ctp-brand { padding-inline:0; }
+  .ctp-shell.is-sidebar-collapsed .ctp-brand-copy,.ctp-shell.is-sidebar-collapsed .ctp-nav-copy,.ctp-shell.is-sidebar-collapsed .ctp-sidebar-note span { display:none; }
+  .ctp-shell.is-sidebar-collapsed .ctp-navigation { width:100%; }
+  .ctp-shell.is-sidebar-collapsed .ctp-nav-item { justify-content:center; padding:12px; min-height:46px; }
+  .ctp-shell.is-sidebar-collapsed .ctp-sidebar-note { justify-content:center; padding:10px; }
+}
+.ctp-shell .ws-page,.ctp-shell .profile-page,.ctp-shell .personal-dashboard>.main { padding:20px 24px 30px; }
+.ctp-shell .photo-heading { min-height:112px; padding:20px 24px; }
+.ctp-shell .photo-heading h1,.ctp-shell .photo-heading h2 { font-size:26px; margin-top:0; }
+.ctp-shell .photo-heading .eyebrow,.ctp-shell .photo-heading .ws-overline,.ctp-shell .photo-heading .profile-overline { display:none; }
+.ctp-shell .personal-dashboard .topbar { padding:20px 24px; }
+.ctp-shell .personal-dashboard .stats { padding:14px 0; margin-bottom:18px; }
+.ctp-shell .personal-dashboard .stat { padding:2px 16px; }
+.ctp-shell .personal-dashboard .stat strong { font-size:25px; margin-top:6px; }
+.ctp-shell .personal-layout { gap:22px; }
+.ctp-shell .personal-dashboard .task { padding:14px 18px; }
+.ctp-shell .personal-dashboard .task p { margin:4px 0 6px; }
+.ctp-shell .workspace-stage { gap:20px; }
+.ctp-shell .wo-summary .wo-metric>small { display:none; }
+.ctp-shell .wo-summary .wo-metric { min-height:56px; padding:8px 10px; }
+.ctp-shell .wo-summary { margin-bottom:14px; }
+.ctp-shell .ws-switcher { padding-bottom:14px; margin-bottom:16px; }
+.ctp-shell .ws-heading { margin-bottom:16px; }
+.ctp-shell .ws-project-card { padding:15px; }
+.ctp-shell .ws-project-card>p { margin:6px 0 12px; min-height:0; }
+.ctp-shell .ws-project-top { margin-bottom:10px; }
+.ctp-shell .ws-project-meta { margin-bottom:10px; }
+.ctp-shell .ws-card-foot { padding-top:12px; }
+.ctp-shell .kb-page { padding:18px 22px 30px; }
+.ctp-shell .kb-header.photo-heading { min-height:100px; padding:18px 22px; margin-top:10px; }
+.ctp-shell .kb-header.photo-heading .kb-caption { display:none; }
+.ctp-shell .kb-header.photo-heading h2 { margin:0; font-size:24px; }
+.ctp-shell .kb-header.photo-heading .kb-header-info>p:not(.kb-caption) { margin-top:6px; }
+.ctp-shell .kb-board-hint { margin-bottom:12px; }
+.ctp-shell .kb-card { padding:13px; }
+.ctp-shell .kb-card>p { margin:7px 0; }
+.ctp-shell .kb-details { margin:8px 0; }
+@media(min-width:761px) and (max-width:900px) { .ctp-shell:not(.is-sidebar-collapsed) { --ctp-side:194px; }.ctp-shell .ctp-brand { font-size:15px; gap:8px; } }
+@media(max-width:760px) {
+  .ctp-shell .ctp-sidebar { padding:12px 14px; gap:0; }
+  .ctp-shell .ctp-brand { padding:0; }
+  .ctp-shell button.ctp-sidebar-toggle { display:none; }
+  .ctp-shell .ctp-header { padding:8px 16px; min-height:56px; }
+  .ctp-shell .ws-page,.ctp-shell .profile-page,.ctp-shell .personal-dashboard>.main,.ctp-shell .kb-page { padding:16px 16px 28px; }
+  .ctp-shell .photo-heading,.ctp-shell .ws-heading.photo-heading,.ctp-shell .personal-dashboard .topbar { min-height:116px; padding:18px 20px; }
+  .ctp-shell .photo-heading h1 { font-size:24px; }
+  .ctp-shell .kb-header.photo-heading { min-height:112px; padding:18px; }
+  .ctp-shell .personal-dashboard .task { padding:14px; }
+  .ctp-shell .ctp-sidebar.is-expanded .ctp-navigation { margin-top:14px; }
+}

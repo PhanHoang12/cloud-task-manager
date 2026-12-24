@@ -89,7 +89,8 @@ test("M2 portaled notifications keep forward and reverse Tab beside their trigge
   await expect(popup).toHaveCount(0);
   await page.keyboard.press("Shift+Tab");
   const before = page.getByRole("button", { name: "Open navigation", exact: true });
-  await expect(await before.isVisible() ? before : page.getByRole("navigation").getByRole("button", { name: "Profile", exact: true })).toBeFocused();
+  // The desktop sidebar toggle now immediately precedes the notification trigger.
+  await expect(await before.isVisible() ? before : page.getByRole("button", { name: "Collapse sidebar", exact: true })).toBeFocused();
   await notifyTrigger(page).press("Enter");
   for (let index = 0; index < 3; index++) {
     await page.keyboard.press("Tab");

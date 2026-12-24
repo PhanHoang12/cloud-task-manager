@@ -28,12 +28,15 @@ import {
   LogOut,
   ChevronDown,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import "./app-layout.css";
 import WelcomePage from "./components/WelcomePage";
 import "./components/product-polish.css";
 import "./components/workbench.css";
 import "./components/interior.css";
+import "./components/compact-workspace.css";
 import PagePhoto from "./components/PagePhoto";
 import ModalDialog from "./components/ModalDialog";
 import { NavigationProvider, useAppNavigation, useDraftGuard, useViewState } from "./components/NavigationExperience";
@@ -222,6 +225,18 @@ function UnknownRoute() {
   return <div className="ws-page"><section className="ws-panel ws-empty" role="alert"><h1>Page not found</h1><p>This link is not valid. Choose a page from the sidebar or return to your workspace.</p><button className="ui-button ui-secondary" onClick={() => navigation.go({ page: "workspace", workspaceId: null, projectId: null, notification: null })}>Back to workspaces</button></section></div>;
 }
 function CloudTaskShell() {
+  const { userId } = useAuth();
+  const sidebarPreferenceKey = `cloudtask:sidebar:${userId ?? 'signed-in'}`;
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try { return localStorage.getItem(sidebarPreferenceKey) === 'collapsed'; } catch { return false; }
+  });
+  function toggleSidebar() {
+    setSidebarCollapsed(current => {
+      const next = !current;
+      try { localStorage.setItem(sidebarPreferenceKey, next ? 'collapsed' : 'expanded'); } catch { /* Navigation works without browser storage. */ }
+      return next;
+    });
+  }
   const navigationState = useAppNavigation()!;
   const { route, go, location } = navigationState;
   const activePage = route.page;
@@ -273,14 +288,14 @@ function CloudTaskShell() {
   }[activePage];
 
   return (
-    <div className="ctp-shell">
+    <div className={`ctp-shell${sidebarCollapsed ? ' is-sidebar-collapsed' : ''}`}>
       <aside className={`ctp-sidebar ${menuOpen ? "is-expanded" : ""}`} aria-label="Main navigation" onKeyDown={event => {
         if (event.key === "Escape") { setMenuOpen(false); menuButton.current?.focus(); }
       }}>
         <div className="ctp-sidebar-top">
         <div className="ctp-brand">
           <span className="ctp-brand-mark"><Cloud size={23} /></span>
-          <span>CloudTask <strong>Pro</strong><small>WORK, CONNECTED</small></span>
+          <span className="ctp-brand-copy">CloudTask <strong>Pro</strong><small>WORK, CONNECTED</small></span>
         </div>
 
         <button ref={menuButton} type="button" className="ctp-menu-toggle" aria-expanded={menuOpen} aria-controls="ctp-main-navigation" aria-label={menuOpen ? "Collapse navigation" : "Open navigation"} onClick={() => setMenuOpen(value => !value)}>
@@ -296,6 +311,7 @@ function CloudTaskShell() {
               className={`ctp-nav-item ${activePage === item.id ? "is-active" : ""}`}
               aria-current={activePage === item.id ? "page" : undefined}
               aria-label={item.label}
+              title={item.id === 'workspace' ? 'Workspaces' : item.label}
               onClick={() => navigate(item.id)}
             >
               {item.icon}
@@ -304,7 +320,7 @@ function CloudTaskShell() {
           ))}
         </nav>
 
-        <div className="ctp-sidebar-note">
+        <div className="ctp-sidebar-note" title="Live sync">
           <CheckCircle2 size={18} />
           <span>Live sync</span>
         </div>
@@ -312,9 +328,14 @@ function CloudTaskShell() {
 
       <div className="ctp-right">
         <header className="ctp-header">
+          <div className="ctp-header-context">
+          <button type="button" className="ctp-sidebar-toggle ui-button ui-secondary ui-icon" aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!sidebarCollapsed} aria-controls="ctp-main-navigation" onClick={toggleSidebar}>
+            {sidebarCollapsed ? <PanelLeftOpen size={19}/> : <PanelLeftClose size={19}/>}
+          </button>
           <div className="ctp-header-text">
             <span className="ctp-header-overline">Workspace</span>
             <strong>{activePage === "personal" ? "Personal" : activePage === "profile" ? "Account" : "Projects"}</strong>
+          </div>
           </div>
           <div className="ctp-header-account">
             <ScreenErrorBoundary scope="Notifications" resetKey={activePage} compact allowReload>
