@@ -56,6 +56,7 @@ describe('Deadline email SMTP workflow', () => {
     expect(smtp.sendMail).toHaveBeenCalledTimes(1);const mail=smtp.sendMail.mock.calls[0][0];
     expect(mail.to).toBe('member@example.com');expect(mail.cc).toBeUndefined();expect(mail.bcc).toBeUndefined();
     expect(mail.subject).toContain('2 tasks');expect(mail.html).toContain(`?task=${taskId}`);expect(mail.text).toContain('UTC+7');
+    expect(mail.html).toContain('Hi Team member,');expect(mail.text).toContain('Hi Team member,');
     expect(smtp.createTransport.mock.calls[0][0]).toMatchObject({secure:true,requireTLS:true,tls:{rejectUnauthorized:true},logger:false,debug:false});
     expect((await t.run(ctx=>ctx.db.get(batch._id)))?.status).toBe('sent');
     expect((await t.run(ctx=>ctx.db.query('deadlineEmailReminders').collect())).every(row=>row.status==='sent')).toBe(true);
@@ -130,5 +131,32 @@ describe('Deadline email SMTP workflow', () => {
     const mail=deadlineMessage('https://cloudtask.example.com','24h',[{title:'<img src=x onerror=alert(1)>',project:'Team & friends',dueDate:'2026-11-20',workspaceId:'workspace',projectId:'project',taskId:'task'}]);
     expect(mail.html).not.toContain('<img');expect(mail.html).toContain('&lt;img');expect(mail.html).toContain('Team &amp; friends');
     expect(smtpOutcome({responseCode:451,command:'DATA'})).toBe('retry');expect(smtpOutcome({responseCode:535})).toBe('failed');expect(smtpOutcome(new Error('ambiguous'))).toBe('uncertain');
+  });
+  it('renders the new reminder layout with a safe personal greeting and a plain-text alternative',()=>{
+    const mail=deadlineMessage('https://cloudtask.example.com','24h',[
+      {title:'Review homepage accessibility',project:'Website Launch',dueDate:'2026-12-30',workspaceId:'workspace',projectId:'project',taskId:'task'},
+    ],{recipientName:'Son <script>alert(1)</script>',now:Date.parse('2026-12-30T10:00:00+07:00')});
+    expect(mail.html).toContain('Your deadline is approaching');expect(mail.html).toContain('Hi Son &lt;script&gt;alert(1)&lt;/script&gt;,');
+    expect(mail.html).not.toContain('<script>');expect(mail.html).toContain('Due today at 11:59 PM');
+    expect(mail.html).toContain('December 30, 2026');expect(mail.html).toContain('11:59 PM (UTC+7)');
+    expect(mail.html).toContain('View task');expect(mail.html).toContain('https://cloudtask.example.com/profile');
+    expect(mail.text).toContain('You have 1 assigned task');expect(mail.text).toContain('23:59 (Asia/Ho_Chi_Minh, UTC+7)');
+    expect(mail.html).not.toMatch(/display:\s*(flex|grid)|<svg|data:image|<iframe/);
+  });
+  it('uses Vietnam dates and copyright year across a UTC year boundary, with no invented recipient name',()=>{
+    const mail=deadlineMessage('https://cloudtask.example.com','2h',[
+      {title:'Final review',project:'Launch',dueDate:'2027-01-01',workspaceId:'workspace',projectId:'project',taskId:'task'},
+    ],{now:Date.parse('2026-12-31T18:00:00Z')});
+    expect(mail.html).toContain('Hi there,');expect(mail.html).toContain('Due today at 11:59 PM');
+    expect(mail.html).toContain('January 1, 2027');expect(mail.html).toContain('&copy; 2027 CloudTask Pro');
+    expect(mail.subject).toContain('within 2 hours');expect(mail.text).toContain('within the next 2 hours');
+  });
+  it('keeps every task deep link in a bounded 25-item digest and preserves future-date labels',()=>{
+    const items=Array.from({length:25},(_,i)=>({title:'Review '+i+' '+ 'A'.repeat(100),project:'Launch '+ 'B'.repeat(90),dueDate:'2026-12-31',workspaceId:'workspace',projectId:'project',taskId:'task-'+i}));
+    const mail=deadlineMessage('https://cloudtask.example.com','24h',items,{recipientName:'Team member',now:Date.parse('2026-12-30T10:00:00+07:00')});
+    expect(mail.subject).toContain('25 tasks');expect(mail.text).toContain('update their progress');
+    expect(mail.html).not.toContain('Due today');expect(mail.html).toContain('Due December 31, 2026 at 11:59 PM');
+    for(const item of items){expect(mail.html).toContain(`?task=${item.taskId}"`);expect(mail.text).toContain(`?task=${item.taskId}`);}
+    expect(new TextEncoder().encode(mail.html).length).toBeLessThan(95*1024);
   });
 });

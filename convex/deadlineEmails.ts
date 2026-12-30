@@ -15,7 +15,7 @@ async function eligible(ctx: MutationCtx, reminder: Pick<Reminder, 'taskId' | 'r
   if (!member || member.role === 'viewer') return null;
   const profile = await ctx.db.query('profiles').withIndex('by_user', q => q.eq('userId', reminder.recipientId)).unique();
   if (!profile?.deadlineEmailEnabled || profile.emailVerified !== true || !validEmail(profile.email ?? '')) return null;
-  return { to: profile.email!, item: { title: task.title, project: project.name, dueDate: reminder.dueDate, workspaceId: project.workspaceId, projectId: project._id, taskId: task._id } satisfies EmailTask };
+  return { to: profile.email!, recipientName: profile.fullName?.trim() || profile.accountName?.trim(), item: { title: task.title, project: project.name, dueDate: reminder.dueDate, workspaceId: project.workspaceId, projectId: project._id, taskId: task._id } satisfies EmailTask };
 }
 async function finish(ctx: MutationCtx, batch: Doc<'deadlineEmailBatches'>, status: 'sent' | 'failed' | 'uncertain' | 'cancelled', reason?: string) {
   await ctx.db.patch(batch._id, { status, reason, finishedAt: Date.now() });
@@ -97,11 +97,11 @@ export const beginSend = internalMutation({ args: batchArgs, handler: async (ctx
   if (!batch || batch.status !== 'preparing' || batch.attempts !== attempt) return null;
   const config = emailConfig();
   if (!config) { await finish(ctx, batch, 'cancelled', 'delivery_disabled'); return null; }
-  const items: EmailTask[] = []; let to = '';
+  const items: EmailTask[] = []; let to = '', recipientName: string | undefined;
   for (const id of batch.reminderIds) {
     const reminder = await ctx.db.get(id);
     const current = reminder?.batchId === batchId && reminder.status === 'batched' ? await eligible(ctx, reminder) : null;
-    if (current) { items.push(current.item); to = current.to; }
+    if (current) { items.push(current.item); to = current.to; recipientName = current.recipientName; }
     else if (reminder) await ctx.db.patch(id, { status: 'skipped' });
   }
   if (!items.length) { await finish(ctx, batch, 'cancelled', 'target_unavailable'); return null; }
@@ -112,7 +112,7 @@ export const beginSend = internalMutation({ args: batchArgs, handler: async (ctx
   if (usage) await ctx.db.patch(usage._id, { attempts: usage.attempts + 1 });
   else await ctx.db.insert('deadlineEmailUsage', { day, attempts: 1 });
   await ctx.db.patch(batchId, { status: 'sending', nextAttemptAt: Date.now() + 120000 });
-  return { to, ...deadlineMessage(config.baseUrl, batch.stage, items) };
+  return { to, ...deadlineMessage(config.baseUrl, batch.stage, items, { recipientName, now: Date.now() }) };
 } });
 
 export const complete = internalMutation({ args: { ...batchArgs, outcome: v.union(v.literal('sent'), v.literal('retry'), v.literal('failed'), v.literal('uncertain')) }, handler: async (ctx, { batchId, attempt, outcome }) => {
